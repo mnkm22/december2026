@@ -145,7 +145,8 @@ const loadJS=src=>new Promise((ok,no)=>{const e=document.createElement('script')
 function plainCam(msg){const cam=document.getElementById('cam');cam.innerHTML='<video id="cv" autoplay playsinline muted></video><div class="frame"><b></b><b></b><b></b><b></b></div>';document.getElementById('cm').textContent=msg;
   if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}).then(s=>{window.camStream=s;document.getElementById('cv').srcObject=s}).catch(()=>{})}
 async function scanner(){
-  document.querySelector('main').innerHTML='<div class="win" style="width:min(98vw,720px)"><div class="bar"><i></i><i></i><i></i>&nbsp;WHISPERER://SCAN</div><div class="body"><div class="cam" id="cam"></div><p class="line" id="cm">> HOLD YOUR PHONE UP TO THE SIGN. KEEP THE WHOLE SIGN IN VIEW.</p><div class="navb"><button class="nxt" onclick="showRuins(1)">&lt; BACK</button></div></div></div>';
+  document.querySelector('main').innerHTML='<div class="win" style="width:min(98vw,720px)"><div class="bar"><i></i><i></i><i></i>&nbsp;WHISPERER://SCAN</div><div class="body"><div class="cam" id="cam"></div><p class="line" id="cm">> HOLD YOUR PHONE UP TO THE SIGN. KEEP THE WHOLE SIGN IN VIEW.</p><p class="line">> HE SHONE LIKE THE SUN.</p><div class="row"><span>></span><input id="esc" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ENTER THE WORD"></div><div class="navb"><button class="nxt" onclick="showRuins(1)">&lt; BACK</button><button class="nxt" onclick="escGo()">UNLOCK &gt;</button></div></div></div>';
+  const ei=document.getElementById('esc');ei.addEventListener('input',()=>{ei.value=ei.value.toUpperCase()});ei.addEventListener('keydown',e=>{if(e.key==='Enter')escGo()});
   let ok=false;try{ok=(await fetch('assets/targets.mind',{method:'HEAD'})).ok}catch{}
   if(!ok){plainCam('> SCAN TARGET NOT INSTALLED YET (assets/targets.mind).');return}
   try{await loadJS('https://aframe.io/releases/1.4.2/aframe.min.js');await loadJS('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js')}catch{plainCam('> COULD NOT LOAD THE SCANNER. CHECK YOUR CONNECTION.');return}
@@ -162,6 +163,18 @@ async function scanner(){
 function stall(fn){let ran=0,last=performance.now();
   const run=()=>{if(ran)return;ran=1;clearInterval(iv);fn()},iv=setInterval(()=>{if(!document.hidden&&performance.now()-last>3000)run()},1000);
   document.addEventListener('visibilitychange',()=>{last=performance.now()});return{beat:()=>{last=performance.now()},run}}
+function stopScan(){snd.duck(0);if(window.arScene){try{window.arScene.systems['mindar-image-system'].stop()}catch(e){}window.arScene.remove();window.arScene=null}
+  if(window.camStream){window.camStream.getTracks().forEach(t=>t.stop());window.camStream=null}}
+async function escGo(){const i=document.getElementById('esc'),v=i.value.trim();if(!v)return;
+  let h=null;try{h=await decrypt(v,await (await fetch('content/finale.json')).json())}catch(e){}
+  if(h===null){document.getElementById('cm')?document.getElementById('cm').textContent='> ACCESS DENIED.':0;i.value='';return}
+  stopScan();document.querySelector('main').innerHTML=h}
+async function rsvp(){const g=id=>document.getElementById(id),st=t=>{g('rs').textContent=t};
+  const n=(g('rn').value||'').trim().toUpperCase();if(!n){st('> ENTER YOUR NAME FIRST.');return}
+  const y=id=>g(id).checked?'YES':'NO',msg='RSVP - '+n+': Dune '+y('rd')+', Avengers '+y('ra')+', Dinner '+y('rdn');
+  try{if(navigator.share){await navigator.share({text:msg});st('> SENT. SEE YOU THERE.');return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(msg);st('> COPIED. PASTE IT INTO THE GROUP CHAT.')}catch(e){st('> COPY THIS INTO THE GROUP CHAT: '+msg)}}
+window.scanner=scanner;window.escGo=escGo;window.rsvp=rsvp;
 function mkRabbit(fr){
   const c=document.createElement('canvas');c.width=48;c.height=32;const g=c.getContext('2d');
   const E=(cx,cy,rx,ry,col,rot)=>{g.fillStyle=col;g.beginPath();g.ellipse(cx,cy,rx,ry,rot||0,0,6.283);g.fill()};

@@ -83,3 +83,8 @@ h1{animation:tg 7s infinite}
 .cam{isolation:isolate}
 .a-enter-vr,.a-enter-ar,.a-orientation-modal{display:none!important}
 .cam{isolation:isolate;z-index:0}
+.finimg{width:100%;display:block;border:1px solid var(--g);margin-bottom:.8rem}
+.rsvp{display:flex;flex-direction:column;gap:.6rem;margin:.6rem 0}
+.rsvp label{display:flex;gap:.7rem;align-items:center}
+.rsvp input[type=checkbox]{flex:none;width:1.3rem;height:1.3rem;accent-color:var(--g)}
+.rsvp #rn{flex:none;border-bottom:1px solid var(--g);padding:.3rem 0}
