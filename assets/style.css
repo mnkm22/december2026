@@ -88,3 +88,9 @@ h1{animation:tg 7s infinite}
 .rsvp label{display:flex;gap:.7rem;align-items:center}
 .rsvp input[type=checkbox]{flex:none;width:1.3rem;height:1.3rem;accent-color:var(--g)}
 .rsvp #rn{flex:none;border-bottom:1px solid var(--g);padding:.3rem 0}
+
+.bw{overflow:auto;max-height:74vh;border:1px solid var(--g);-webkit-overflow-scrolling:touch}
+.bi{position:relative;width:100%}
+.bi img{display:block;width:100%;user-select:none;-webkit-user-drag:none}
+.hot.rb{width:4.5%}
+@media(max-width:700px){.bi{width:220%}}

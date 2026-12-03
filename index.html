@@ -2,33 +2,24 @@
 <body class="scan"><canvas id="rain"></canvas><button id="snd"></button>
 <main><h1>WHISPERER</h1><p class="tag">THE PROPHECY HAS BEGUN</p>
 <div class="win"><div class="bar"><i></i><i></i><i></i>&nbsp;WHISPERER://TERMINAL</div>
-<div class="body"><div id="out"></div><div class="row" id="prompt"><span>guest@whisperer:~$</span><input id="in" autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus></div></div></div></main>
+<div class="body"><div id="out"></div></div></div></main>
 <script src="assets/rain.js"></script><script src="assets/audio.js"></script>
 <script type="module">
 import {decrypt} from './assets/crypto.js';
 window.snd=window.snd||{};['start','mute','duck','sweep','ping','noise'].forEach(n=>{if(!snd[n])snd[n]=()=>{}});if(!window.snd.isMuted)snd.isMuted=()=>false;
-const out=document.getElementById('out'),inp=document.getElementById('in'),sb=document.getElementById('snd');
+const out=document.getElementById('out'),sb=document.getElementById('snd');
 const say=t=>{const p=document.createElement('p');p.className='line';p.textContent=t;out.appendChild(p)};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-inp.addEventListener('input',()=>{inp.value=inp.value.toUpperCase()});
 const label=()=>sb.textContent='SOUND: '+(snd.isMuted()?'OFF':'ON');label();
 sb.onclick=e=>{e.stopPropagation();snd.start();snd.mute(!snd.isMuted());label()};
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>snd.start(),{once:true}));
-(async()=>{for(const l of ['> INITIALIZING SIGNAL...','> SCANNING FREQUENCIES...','> CONNECTION ESTABLISHED',"> TYPE 'BEGIN' TO CONTINUE"]){await type(l);await wait(250)}})();
-document.addEventListener('click',()=>{const b=document.querySelector('.code input');(b||inp).focus()});
+(async()=>{await wait(500);const d=document.createElement('div');d.className='tn';d.textContent='TEMET NOSCE';out.appendChild(d);await wait(1400);await type('> KNOW THE ONE WHO CALLED YOU HERE.');await type('> ENTER 6-DIGIT ACCESS CODE');boxes()})();
+document.addEventListener('click',()=>{const b=document.querySelector('.code input');if(b)b.focus()});
 window.pill=c=>{
-  if(c==='red'){(DEV&&location.search.includes('skip'))?snake():rabbit(snake);return}
+  if(c==='red'){rabbit(snake);return}
   const l=document.createElement('div');l.className='loop';document.body.appendChild(l);
   let n=0;const t=setInterval(()=>{l.textContent+='GO BACK TO SLEEP '.repeat(8);if(++n>150)clearInterval(t)},40);
 };
-inp.addEventListener('keydown',async e=>{
-  if(e.key!=='Enter')return;const v=inp.value.trim();inp.value='';say('guest@whisperer:~$ '+v);
-  if(v.toLowerCase()==='begin'){document.getElementById('prompt').style.display='none';
-    await type('> IDENTITY CHECK REQUIRED...');
-    const d=document.createElement('div');d.className='tn';d.textContent='TEMET NOSCE';out.appendChild(d);await wait(1400);
-    await type('> KNOW THE ONE WHO CALLED YOU HERE.');await type('> ENTER 6-DIGIT ACCESS CODE');boxes()}
-  else say('> UNKNOWN COMMAND');
-});
 function boxes(){
   const row=document.createElement('div');row.className='code';const vals=Array(6).fill('');
   const bs=[...Array(6)].map(()=>{const i=document.createElement('input');i.maxLength=2;i.inputMode='numeric';i.autocomplete='off';row.appendChild(i);return i});
@@ -43,11 +34,15 @@ function boxes(){
 async function check(code,bs,row,vals){
   const h=await decrypt(code,await (await fetch('content/pill.json')).json());
   if(h===null){say('> ACCESS DENIED');row.classList.add('bad');setTimeout(()=>{row.classList.remove('bad');vals.fill('');bs.forEach(b=>b.value='');bs[0].focus()},700);return}
-  document.querySelector('main').innerHTML=h;
+  barStep(h);
 }
-const DEV=true; // DEV: set to false before launch (hides the SKIP button and the ?skip shortcut)
+function barStep(h){
+  document.querySelector('main').innerHTML='<div class="win" style="width:min(98vw,1100px)"><div class="bar"><i></i><i></i><i></i>&nbsp;WHISPERER://BAR</div><div class="body"><p class="line">> FIND THE WHITE RABBIT. DRAG TO LOOK AROUND.</p><div class="bw"><div class="bi"><img src="assets/bar-clean.jpg" alt=""><button class="hot rb" style="left:55.2%;top:63.6%" aria-label="White rabbit"></button></div></div><p class="line" id="bm"></p></div></div>';
+  const m=document.getElementById('bm'),bi=document.querySelector('.bi');
+  document.querySelector('.hot.rb').addEventListener('click',e=>{e.stopPropagation();try{snd.ping()}catch(_){}document.querySelector('main').innerHTML=h});
+  bi.addEventListener('click',()=>{m.textContent='> NOT THAT. LOOK CLOSER.'});
+}
 function snake(){
-  if(DEV&&location.search.includes('skip')){video();return}
   document.querySelector('main').innerHTML='<div class="win" id="w"><div class="bar"><i></i><i></i><i></i>&nbsp;WHISPERER://SNAKE.EXE</div><div class="body"><div>SCORE <b id="s">0</b></div><canvas id="c" width="400" height="240"></canvas><p class="line" id="m">ARROWS OR SWIPE TO START / EAT THE SIGNAL</p></div></div>';
   const $=id=>document.getElementById(id),c=$('c'),g=c.getContext('2d'),N=20,W=20,H=12,init=()=>[[5,6],[4,6],[3,6]];
   let sn=init(),dir=[1,0],nd=dir,f=[12,6],sc=0,run=1,go=0;
@@ -72,7 +67,6 @@ function snake(){
   let t0;c.addEventListener('touchstart',e=>{t0=e.touches[0]},{passive:true});
   c.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-t0.clientX,dy=t.clientY-t0.clientY;turn(Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)])});
   put();draw();setInterval(tick,110);
-  if(DEV){const b=document.createElement('button');b.className='nxt';b.textContent='SKIP (DEV)';b.onclick=()=>{run=0;video()};document.querySelector('main').appendChild(b)}
 }
 function glitchOut(done){
   const w=document.getElementById('w'),m=document.getElementById('m'),b=document.body,junk='#%&*<>01XZ@$';let n=0;
@@ -171,9 +165,19 @@ async function escGo(){const i=document.getElementById('esc'),v=i.value.trim();i
   stopScan();document.querySelector('main').innerHTML=h}
 async function rsvp(){const g=id=>document.getElementById(id),st=t=>{g('rs').textContent=t};
   const n=(g('rn').value||'').trim().toUpperCase();if(!n){st('> ENTER YOUR NAME FIRST.');return}
-  const y=id=>g(id).checked?'YES':'NO',msg='RSVP - '+n+': Dune '+y('rd')+', Avengers '+y('ra')+', Dinner '+y('rdn');
-  try{if(navigator.share){await navigator.share({text:msg});st('> SENT. SEE YOU THERE.');return}}catch(e){if(e&&e.name==='AbortError')return}
-  try{await navigator.clipboard.writeText(msg);st('> COPIED. PASTE IT INTO THE GROUP CHAT.')}catch(e){st('> COPY THIS INTO THE GROUP CHAT: '+msg)}}
+  const y=id=>g(id).checked?'YES':'NO',msg='RSVP - '+n+': Dune '+y('rd')+', Avengers '+y('ra')+', Dinner '+y('rdn'),b=g('rb');
+  b.disabled=true;st('> SENDING...');
+  try{
+    const r=await fetch('https://formspree.io/f/moedgnbl',{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json'},body:JSON.stringify({_subject:'Birthday RSVP - '+n,name:n,dune:y('rd'),avengers:y('ra'),dinner:y('rdn'),message:msg})});
+    if(r.ok){st('> RSVP RECEIVED. SEE YOU THERE.');b.disabled=false;
+      if(!g('rsh')){const x=document.createElement('button');x.className='nxt';x.id='rsh';x.textContent='ALSO POST IT IN THE GROUP CHAT';
+        x.onclick=async()=>{try{if(navigator.share){await navigator.share({text:msg});return}}catch(e){if(e&&e.name==='AbortError')return}
+          try{await navigator.clipboard.writeText(msg);st('> COPIED. PASTE IT IN THE GROUP CHAT.')}catch(e){st('> POST THIS IN THE GROUP CHAT: '+msg)}};
+        g('rs').after(x)}
+      return}
+  }catch(e){}
+  b.disabled=false;try{await navigator.clipboard.writeText(msg)}catch(e){}
+  st('> COULD NOT SEND. POST THIS IN THE GROUP CHAT INSTEAD: '+msg)}
 window.scanner=scanner;window.escGo=escGo;window.rsvp=rsvp;
 function mkRabbit(fr){
   const c=document.createElement('canvas');c.width=48;c.height=32;const g=c.getContext('2d');
