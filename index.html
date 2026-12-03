@@ -37,12 +37,24 @@ async function check(code,bs,row,vals){
   barStep(h);
 }
 function barStep(h){
+  const DEC=[
+  [49.4,62.7,3.2,'> A LABEL. NOT A CHOICE. NOT YET.'],
+  [52.3,62.8,3.2,'> THAT ONE IS POURED LATER.'],
+  [22.3,48.6,4.2,'> HE IS NOT LOOKING AT YOU. LEAVE HIM.'],
+  [74.5,28.8,4.2,'> HE SAW YOU BEFORE YOU SAT DOWN.'],
+  [64.5,39.6,5,'> STILL MIXING. BE PATIENT.'],
+  [90,29.3,8,'> THE WHOLE WORLD. STILL THE WRONG PLACE.'],
+  [29.5,63.1,3.5,'> EMPTY. SOMEONE GOT HERE FIRST.'],
+  [61.3,68,3.5,'> NOT YOURS.'],
+  [41.9,64,3.5,'> THE LABEL MEANS NOTHING HERE.'],
+  [45,6.2,9,'> LOOK LOWER.']];
   const nar=innerWidth<=700,W=nar?'220%':'100%';
-  document.querySelector('main').innerHTML='<div class="win" style="width:min(98vw,1100px)"><div class="bar"><i></i><i></i><i></i>&nbsp;WHISPERER://BAR</div><div class="body"><div id="bwrap" style="overflow:auto;max-height:72vh;border:1px solid rgba(55,255,122,.5);-webkit-overflow-scrolling:touch;line-height:0"><div id="binn" style="position:relative;width:'+W+'"><img src="assets/bar-clean.jpg" alt="" style="display:block;width:100%;height:auto;max-width:none;user-select:none;-webkit-user-drag:none"><button id="brb" aria-label="White rabbit" style="position:absolute;left:55.2%;top:63.3%;width:2.6%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;border-radius:50%;background:transparent;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent"></button></div></div><p class="line" id="bm"></p></div></div>';
+  document.querySelector('main').innerHTML='<div class="win" style="width:min(98vw,1100px)"><div class="bar"><i></i><i></i><i></i>&nbsp;WHISPERER://BAR</div><div class="body"><div id="bwrap" style="overflow:auto;max-height:72vh;border:1px solid rgba(55,255,122,.5);-webkit-overflow-scrolling:touch;line-height:0"><div id="binn" style="position:relative;width:'+W+'"><img src="assets/bar-clean.jpg" alt="" style="display:block;width:100%;height:auto;max-width:none;user-select:none;-webkit-user-drag:none"><button id="brb" aria-label="." style="position:absolute;left:55.2%;top:63.3%;width:2.6%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;border-radius:50%;background:transparent;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent"></button>'+DEC.map((d,i)=>'<button class="bdk" data-i="'+i+'" aria-label="." style="position:absolute;left:'+d[0]+'%;top:'+d[1]+'%;width:'+d[2]+'%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;border-radius:50%;background:transparent;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent"></button>').join('')+'</div></div><p class="line" id="bm"></p></div></div>';
   const m=document.getElementById('bm'),w=document.getElementById('bwrap');
   if(nar)w.scrollLeft=0;
   document.getElementById('brb').addEventListener('click',e=>{e.stopPropagation();try{snd.ping()}catch(_){}document.querySelector('main').innerHTML=h});
-  document.getElementById('binn').addEventListener('click',()=>{m.textContent='> NOT THAT. LOOK CLOSER.'});
+  [...document.querySelectorAll('.bdk')].forEach(d=>d.addEventListener('click',e=>{e.stopPropagation();try{snd.noise()}catch(_){}m.textContent=DEC[+d.dataset.i][3]}));
+  document.getElementById('binn').addEventListener('click',()=>{m.textContent='> NOTHING THERE.'});
 }
 function snake(){
   document.querySelector('main').innerHTML='<div class="win" id="w"><div class="bar"><i></i><i></i><i></i>&nbsp;WHISPERER://SNAKE.EXE</div><div class="body"><div>SCORE <b id="s">0</b></div><canvas id="c" width="400" height="240"></canvas><p class="line" id="m">ARROWS OR SWIPE TO START / EAT THE SIGNAL</p></div></div>';
