@@ -37,10 +37,12 @@ async function check(code,bs,row,vals){
   barStep(h);
 }
 function barStep(h){
-  document.querySelector('main').innerHTML='<div class="win" style="width:min(98vw,1100px)"><div class="bar"><i></i><i></i><i></i>&nbsp;WHISPERER://BAR</div><div class="body"><p class="line">> FIND THE WHITE RABBIT. DRAG TO LOOK AROUND.</p><div class="bw"><div class="bi"><img src="assets/bar-clean.jpg" alt=""><button class="hot rb" style="left:55.2%;top:63.6%" aria-label="White rabbit"></button></div></div><p class="line" id="bm"></p></div></div>';
-  const m=document.getElementById('bm'),bi=document.querySelector('.bi');
-  document.querySelector('.hot.rb').addEventListener('click',e=>{e.stopPropagation();try{snd.ping()}catch(_){}document.querySelector('main').innerHTML=h});
-  bi.addEventListener('click',()=>{m.textContent='> NOT THAT. LOOK CLOSER.'});
+  const nar=innerWidth<=700,W=nar?'220%':'100%';
+  document.querySelector('main').innerHTML='<div class="win" style="width:min(98vw,1100px)"><div class="bar"><i></i><i></i><i></i>&nbsp;WHISPERER://BAR</div><div class="body"><p class="line">> FIND THE WHITE RABBIT.'+(nar?' DRAG TO LOOK AROUND.':'')+'</p><div id="bwrap" style="overflow:auto;max-height:72vh;border:1px solid rgba(55,255,122,.5);-webkit-overflow-scrolling:touch;line-height:0"><div id="binn" style="position:relative;width:'+W+'"><img src="assets/bar-clean.jpg" alt="" style="display:block;width:100%;height:auto;max-width:none;user-select:none;-webkit-user-drag:none"><button id="brb" aria-label="White rabbit" style="position:absolute;left:55.2%;top:63.3%;width:5%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;border-radius:50%;background:transparent;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent"></button></div></div><p class="line" id="bm"></p></div></div>';
+  const m=document.getElementById('bm'),w=document.getElementById('bwrap');
+  if(nar)w.scrollLeft=0;
+  document.getElementById('brb').addEventListener('click',e=>{e.stopPropagation();try{snd.ping()}catch(_){}document.querySelector('main').innerHTML=h});
+  document.getElementById('binn').addEventListener('click',()=>{m.textContent='> NOT THAT. LOOK CLOSER.'});
 }
 function snake(){
   document.querySelector('main').innerHTML='<div class="win" id="w"><div class="bar"><i></i><i></i><i></i>&nbsp;WHISPERER://SNAKE.EXE</div><div class="body"><div>SCORE <b id="s">0</b></div><canvas id="c" width="400" height="240"></canvas><p class="line" id="m">ARROWS OR SWIPE TO START / EAT THE SIGNAL</p></div></div>';
@@ -169,12 +171,7 @@ async function rsvp(){const g=id=>document.getElementById(id),st=t=>{g('rs').tex
   b.disabled=true;st('> SENDING...');
   try{
     const r=await fetch('https://formspree.io/f/moedgnbl',{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json'},body:JSON.stringify({_subject:'Birthday RSVP - '+n,name:n,dune:y('rd'),avengers:y('ra'),dinner:y('rdn'),message:msg})});
-    if(r.ok){st('> RSVP RECEIVED. SEE YOU THERE.');b.disabled=false;
-      if(!g('rsh')){const x=document.createElement('button');x.className='nxt';x.id='rsh';x.textContent='ALSO POST IT IN THE GROUP CHAT';
-        x.onclick=async()=>{try{if(navigator.share){await navigator.share({text:msg});return}}catch(e){if(e&&e.name==='AbortError')return}
-          try{await navigator.clipboard.writeText(msg);st('> COPIED. PASTE IT IN THE GROUP CHAT.')}catch(e){st('> POST THIS IN THE GROUP CHAT: '+msg)}};
-        g('rs').after(x)}
-      return}
+    if(r.ok){st('> RSVP RECEIVED. SEE YOU THERE.');b.disabled=false;return}
   }catch(e){}
   b.disabled=false;try{await navigator.clipboard.writeText(msg)}catch(e){}
   st('> COULD NOT SEND. POST THIS IN THE GROUP CHAT INSTEAD: '+msg)}
