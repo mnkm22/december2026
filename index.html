@@ -69,11 +69,9 @@ function barStep(h){
       if(++n>9){clearInterval(t);o.remove();fake.remove();
         inn.querySelector('img').src='assets/bar-nr.jpg';
         m.textContent='';
-        fast=true;nextAt=performance.now()+700;nudge()}
+        fast=true;nextAt=performance.now()+700}
     },55);
   });
-  const nudge=()=>{const t0=performance.now(),D=900;(function n(t){const k=(t-t0)/D;if(k>=1){scrollTo(0,0);return}
-    scrollTo(Math.sin(k*Math.PI)*78,0);requestAnimationFrame(n)})(t0)};
   // the real rabbit: falls through the code past the right edge of the screen
   const spr=[mkRabbit(0),mkRabbit(1)],rc=document.createElement('canvas'),sp=document.createElement('div');
   rc.width=48;rc.height=32;rc.id='rrb';
