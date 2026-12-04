@@ -49,7 +49,8 @@ function barStep(h){
     [41.9,64,3.5,'> THE LABEL MEANS NOTHING HERE.'],
     [45,6.2,9,'> LOOK LOWER.']];
   new Image().src='assets/bar-nr.jpg';
-  const nar=innerWidth<=700,W=nar?'220%':'100%',HS='aspect-ratio:1;transform:translate(-50%,-50%);border:0;border-radius:50%;background:transparent;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent';
+  const VW=()=>document.documentElement.clientWidth,VH=()=>document.documentElement.clientHeight;
+  const nar=VW()<=700,W=nar?'220%':'100%',HS='aspect-ratio:1;transform:translate(-50%,-50%);border:0;border-radius:50%;background:transparent;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent';
   document.querySelector('main').innerHTML='<div class="win" style="width:min(86vw,1040px)"><div class="bar"><i></i><i></i><i></i>&nbsp;WHISPERER://BAR</div><div class="body"><div id="bwrap" style="overflow:auto;max-height:72vh;border:1px solid rgba(55,255,122,.5);-webkit-overflow-scrolling:touch;line-height:0"><div id="binn" style="position:relative;width:'+W+'"><img src="assets/bar-clean.jpg" alt="" style="display:block;width:100%;height:auto;max-width:none;user-select:none;-webkit-user-drag:none"><button id="brb" aria-label="." style="position:absolute;left:55.2%;top:63.3%;width:2.6%;'+HS+'"></button>'+DEC.map((d,i)=>'<button class="bdk" data-i="'+i+'" aria-label="." style="position:absolute;left:'+d[0]+'%;top:'+d[1]+'%;width:'+d[2]+'%;'+HS+'"></button>').join('')+'</div></div><p class="line" id="bm"></p></div></div>';
   const m=document.getElementById('bm'),w=document.getElementById('bwrap'),inn=document.getElementById('binn');
   if(nar)w.scrollLeft=0;
@@ -79,16 +80,17 @@ function barStep(h){
   sp.id='bspace';sp.style.cssText='position:absolute;top:0;left:0;height:1px;pointer-events:none';
   document.body.appendChild(rc);document.body.appendChild(sp);scrollTo(0,0);
   let fast=false,y=-60,vis=false,last=0,raf=0,sz=30,nextAt=performance.now()+1800;
-  const place=()=>{sz=innerWidth<=700?24:32;sp.style.width=(innerWidth+210)+'px';
+  const place=()=>{const w=VW(),n=w<=700;sz=n?24:32;
+    sp.style.width=(w+(n?105:210))+'px';
     rc.style.width=sz+'px';rc.style.height=Math.round(sz*2/3)+'px';
-    rc.style.left=Math.round(innerWidth+95)+'px'};
+    rc.style.left=Math.round(w+(n?38:95))+'px'};
   place();addEventListener('resize',place);
   const gx=rc.getContext('2d');
   const loop=t=>{raf=requestAnimationFrame(loop);
     const dt=Math.min(120,t-(last||t));last=t;
     if(!vis){if(t<nextAt){rc.style.display='none';return}vis=true;y=-sz;place()}
     y+=(fast?290:235)*dt/1000;
-    if(y>innerHeight-sz-6){vis=false;rc.style.display='none';nextAt=t+(fast?2000:6500);return}
+    if(y>VH()-sz-6){vis=false;rc.style.display='none';nextAt=t+(fast?2000:6500);return}
     rc.style.display='block';rc.style.top=Math.round(y)+'px';
     gx.clearRect(0,0,48,32);gx.drawImage(spr[(t/110|0)%2],0,0)};
   raf=requestAnimationFrame(loop);
