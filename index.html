@@ -10,10 +10,39 @@ window.snd=window.snd||{};['start','mute','duck','sweep','ping','noise'].forEach
 const out=document.getElementById('out'),sb=document.getElementById('snd');
 const say=t=>{const p=document.createElement('p');p.className='line';p.textContent=t;out.appendChild(p)};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+// checkpoints: stage reached + answers already solved, kept in this browser only
+const CP=['pill','snake','video','ruins','scan','finale'];
+const cpGet=()=>{try{const c=JSON.parse(localStorage.getItem('wq.cp'));return c&&typeof c.s==='number'&&c.k?c:null}catch(e){return null}};
+const cpSave=(st,k,v)=>{try{const c=cpGet()||{s:-1,k:{}},i=CP.indexOf(st);if(i>c.s)c.s=i;if(k)c.k[k]=v;localStorage.setItem('wq.cp',JSON.stringify(c))}catch(e){}};
+const cpClear=()=>{try{localStorage.removeItem('wq.cp')}catch(e){}};
+const grab=async(id,key)=>key?decrypt(key,await (await fetch('content/'+id+'.json')).json()):null;
+async function resume(c){
+  const s=CP[c.s],k=c.k,m=document.querySelector('main');
+  try{
+    const p=await grab('pill',k.pill);if(p===null)throw 0;
+    if(s==='pill'){m.innerHTML=p;return}
+    if(s==='snake'){snake();return}
+    if(s==='video'){video();return}
+    const r=await grab('ruins',k.ruins);if(r===null)throw 0;
+    document.body.classList.add('gold');startRuins();window.ruinsHTML=r;
+    if(s==='ruins'){m.innerHTML=r;mountNav();return}
+    if(s==='scan'){scanner();return}
+    const f=await grab('finale',k.finale);if(f===null)throw 0;
+    m.innerHTML=f;return
+  }catch(e){}
+  cpClear();location.reload();
+}
 const label=()=>sb.textContent='SOUND: '+(snd.isMuted()?'OFF':'ON');label();
 sb.onclick=e=>{e.stopPropagation();snd.start();snd.mute(!snd.isMuted());label()};
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>snd.start(),{once:true}));
-(async()=>{await wait(500);const d=document.createElement('div');d.className='tn';d.textContent='TEMET NOSCE';out.appendChild(d);await wait(1400);await type('> KNOW THE ONE WHO CALLED YOU HERE.');await type('> ENTER 6-DIGIT ACCESS CODE');boxes()})();
+(async()=>{await wait(500);const d=document.createElement('div');d.className='tn';d.textContent='TEMET NOSCE';out.appendChild(d);await wait(1400);
+  const fresh=async()=>{await type('> KNOW THE ONE WHO CALLED YOU HERE.');await type('> ENTER 6-DIGIT ACCESS CODE');boxes()};
+  const c=cpGet();if(!c||c.s<0)return fresh();
+  await type('> YOU HAVE BEEN HERE BEFORE.');
+  const r=document.createElement('div');r.className='navb';r.innerHTML='<button class="nxt">CONTINUE</button><button class="nxt">START AGAIN</button>';out.appendChild(r);
+  const [a,b]=r.querySelectorAll('button');
+  a.onclick=async e=>{e.stopPropagation();r.remove();await type('> RESTORING...');resume(c)};
+  b.onclick=async e=>{e.stopPropagation();r.remove();cpClear();fresh()}})();
 document.addEventListener('click',()=>{const b=document.querySelector('.code input');if(b)b.focus()});
 window.pill=c=>{
   if(c==='red'){rabbit(snake);return}
@@ -34,7 +63,7 @@ function boxes(){
 async function check(code,bs,row,vals){
   const h=await decrypt(code,await (await fetch('content/pill.json')).json());
   if(h===null){say('> ACCESS DENIED');row.classList.add('bad');setTimeout(()=>{row.classList.remove('bad');vals.fill('');bs.forEach(b=>b.value='');bs[0].focus()},700);return}
-  barStep(h);
+  cpSave(null,'pill',code);barStep(h);
 }
 function barStep(h){
   const DEC=[
@@ -95,9 +124,10 @@ function barStep(h){
     gx.clearRect(0,0,48,32);gx.drawImage(spr[(t/110|0)%2],0,0)};
   raf=requestAnimationFrame(loop);
   rc.addEventListener('click',e=>{e.stopPropagation();cancelAnimationFrame(raf);removeEventListener('resize',place);rc.remove();sp.remove();scrollTo(0,0);
-    try{snd.ping()}catch(_){}document.querySelector('main').innerHTML=h});
+    try{snd.ping()}catch(_){}cpSave('pill');document.querySelector('main').innerHTML=h});
 }
 function snake(){
+  cpSave('snake');
   document.querySelector('main').innerHTML='<div class="win" id="w"><div class="bar"><i></i><i></i><i></i>&nbsp;WHISPERER://SNAKE.EXE</div><div class="body"><div>SCORE <b id="s">0</b></div><canvas id="c" width="400" height="240"></canvas><p class="line" id="m">ARROWS OR SWIPE TO START / EAT THE SIGNAL</p></div></div>';
   const $=id=>document.getElementById(id),c=$('c'),g=c.getContext('2d'),N=20,W=20,H=12,init=()=>[[5,6],[4,6],[3,6]];
   let sn=init(),dir=[1,0],nd=dir,f=[12,6],sc=0,run=1,go=0;
@@ -148,6 +178,7 @@ function swirl(done){
   })();
 }
 function video(){
+  cpSave('video');
   document.querySelector('main').innerHTML='<div class="win vid"><div class="bar"><i></i><i></i><i></i>&nbsp;WHISPERER://SIGNAL</div><div class="body"><video id="v" controls playsinline preload="metadata" src="assets/video.mp4"></video><p class="line" id="vm">> SEVEN FLECKS CARRY A MESSAGE. ENTER WHAT YOU FOUND.</p><div class="row"><span>></span><input id="ans" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ENTER WORD"></div></div></div>';
   const v=document.getElementById('v'),a=document.getElementById('ans');
   if(window.ruinsHTML){const b=document.createElement('button');b.className='nxt';b.textContent='RETURN TO RUINS >';b.onclick=()=>showRuins();document.querySelector('.vid .body').appendChild(b)}
@@ -156,7 +187,7 @@ function video(){
   v.onplay=()=>snd.duck(1);v.onpause=v.onended=()=>snd.duck(0);
   a.addEventListener('keydown',async e=>{if(e.key!=='Enter')return;const w=a.value.trim();a.value='';
     const h=await decrypt(w,await (await fetch('content/ruins.json')).json());
-    if(h===null)document.getElementById('vm').textContent='> ACCESS DENIED';else portal(h)});
+    if(h===null)document.getElementById('vm').textContent='> ACCESS DENIED';else{cpSave('ruins','ruins',w);portal(h)}});
 }
 function portal(h){
   const m=document.querySelector('main');
@@ -194,6 +225,7 @@ const loadJS=src=>new Promise((ok,no)=>{const e=document.createElement('script')
 function plainCam(msg){const cam=document.getElementById('cam');cam.innerHTML='<video id="cv" autoplay playsinline muted></video><div class="frame"><b></b><b></b><b></b><b></b></div>';document.getElementById('cm').textContent=msg;
   if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}).then(s=>{window.camStream=s;document.getElementById('cv').srcObject=s}).catch(()=>{})}
 async function scanner(){
+  cpSave('scan');
   document.querySelector('main').innerHTML='<div class="win" style="width:min(98vw,720px)"><div class="bar"><i></i><i></i><i></i>&nbsp;WHISPERER://SCAN</div><div class="body"><div class="cam" id="cam"></div><p class="line" id="cm">> HOLD YOUR PHONE UP TO THE SIGN. KEEP THE WHOLE SIGN IN VIEW.</p><p class="line">> HE SHONE LIKE THE SUN.</p><div class="row"><span>></span><input id="esc" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ENTER THE WORD"></div><div class="navb"><button class="nxt" onclick="showRuins(1)">&lt; BACK</button><button class="nxt" onclick="escGo()">UNLOCK &gt;</button></div></div></div>';
   const ei=document.getElementById('esc');ei.addEventListener('input',()=>{ei.value=ei.value.toUpperCase()});ei.addEventListener('keydown',e=>{if(e.key==='Enter')escGo()});
   let ok=false;try{ok=(await fetch('assets/targets.mind',{method:'HEAD'})).ok}catch{}
@@ -217,7 +249,7 @@ function stopScan(){snd.duck(0);if(window.arScene){try{window.arScene.systems['m
 async function escGo(){const i=document.getElementById('esc'),v=i.value.trim();if(!v)return;
   let h=null;try{h=await decrypt(v,await (await fetch('content/finale.json')).json())}catch(e){}
   if(h===null){document.getElementById('cm')?document.getElementById('cm').textContent='> ACCESS DENIED.':0;i.value='';return}
-  stopScan();document.querySelector('main').innerHTML=h}
+  cpSave('finale','finale',v);stopScan();document.querySelector('main').innerHTML=h}
 async function rsvp(){const g=id=>document.getElementById(id),st=t=>{g('rs').textContent=t};
   const n=(g('rn').value||'').trim().toUpperCase();if(!n){st('> ENTER YOUR NAME FIRST.');return}
   const y=id=>g(id).checked?'YES':'NO',msg='RSVP - '+n+': Dune '+y('rd')+', Avengers '+y('ra')+', Dinner '+y('rdn'),b=g('rb');
